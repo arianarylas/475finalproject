@@ -1,0 +1,7 @@
+difficulty,heuristic,intersections,roads,consistency_checks,consistency_violations,admissibility_checks,admissibility_violations,mean_tightness
+easy,Euclidean,30,40,2400,0,900,0,0.477
+easy,Landmark3,30,40,2400,0,900,0,0.979
+medium,Euclidean,45,57,5130,0,2025,0,0.416
+medium,Landmark3,45,57,5130,0,2025,0,0.945
+hard,Euclidean,60,81,9720,0,3600,0,0.344
+hard,Landmark3,60,81,9720,0,3600,0,0.962
