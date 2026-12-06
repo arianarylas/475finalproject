@@ -58,16 +58,19 @@ class TestViews(unittest.TestCase):
             self.assertEqual(v.t, v.last_t)
 
     def test_episode_view_matches_episode(self):
+        from dispatch.partner_b_adapter import make_agent
         from dispatch.sim import run_episode
-        v = EpisodeView()
-        v.reset(difficulty="medium", seed=202)
-        self.assertEqual(run_out(v), 60)
-        self.assertEqual(v.ep.summary(), run_episode("medium", 202))
+        for label, kind, staging in (("Full agent", "full", "vi"), ("Baseline", "baseline", "base")):
+            v = EpisodeView()
+            v.reset(difficulty="medium", seed=202, agent=label)
+            self.assertEqual(run_out(v), 60)
+            self.assertEqual(v.ep.summary(), run_episode("medium", 202, **make_agent(kind, staging)))
 
 
 class TestApp(unittest.TestCase):
     def test_every_view_draws_and_controls_work(self):
         app = App("Search")
+        self.assertEqual(len(app.views), 7)
         for k, name in enumerate(app.views):
             app.radio_view.set_active(k)
             self.assertEqual(app.view_name, name)

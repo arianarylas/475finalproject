@@ -1,0 +1,11 @@
+strategy,seed,agreement,learned_score,value_gap,episodes_to_near_optimal
+epsilon_greedy,1,0.524,4.849,0.078,493
+epsilon_greedy,2,0.524,4.786,0.141,574
+epsilon_greedy,3,0.571,4.844,0.084,551
+epsilon_greedy,4,0.476,4.837,0.091,534
+epsilon_greedy,5,0.5,4.76,0.168,553
+optimistic,1,0.333,4.223,0.704,
+optimistic,2,0.405,4.562,0.365,
+optimistic,3,0.405,4.542,0.385,
+optimistic,4,0.405,4.572,0.356,460
+optimistic,5,0.571,4.447,0.48,

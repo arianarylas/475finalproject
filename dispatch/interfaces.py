@@ -22,8 +22,8 @@ from .schemas import Incident, InfoAction, RepositionAction, State
 class BeliefModel(Protocol):
     def update(self, state: State, evidence: Dict[str, Dict[str, object]]) -> Dict[str, Dict[int, float]]:
         """evidence: incident id -> {"caller_panic": bool, "traffic_spike": bool,
-        "weather": "clear"|"storm", "reported_severity": 1-3,
-        "drone_severity": 1-3 (only after DroneRecon)}.
+        "weather": "clear"|"bad", "reported_severity": 1-3,
+        "drone_critical_trauma": bool (only after DroneRecon)}.
         Returns incident id -> {1: p, 2: p, 3: p}."""
         ...
 
@@ -42,13 +42,14 @@ class StagingPolicy(Protocol):
 
 # ------------------------------------------------------------- placeholders
 class ReportedSeverityBeliefs:
-    """Placeholder: trust the caller (or the drone, once it has looked)."""
+    """Placeholder: trust the caller's own severity estimate. If a drone has
+    confirmed critical trauma, plan for severity 3."""
     name = "trust caller"
 
     def update(self, state, evidence):
         out = {}
         for inc_id, ev in evidence.items():
-            sev = ev.get("drone_severity") or ev["reported_severity"]
+            sev = 3 if ev.get("drone_critical_trauma") else ev["reported_severity"]
             out[inc_id] = {s: (1.0 if s == sev else 0.0) for s in (1, 2, 3)}
         return out
 

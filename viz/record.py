@@ -23,6 +23,9 @@ PLANS = {
     "Search":    (dict(difficulty="hard", seed="1"),              250, 80),
     "CSP":       (dict(seed="0", solver="Plain backtracking"),    120, 300),
     "Game tree": (dict(difficulty="medium", seed="1"),            700, 40),
+    "MDP":       (dict(seed="1"),                                 700, 30),
+    "Q-learning": (dict(seed="1"),                                250, 45),
+    "Bayes net": (dict(seed="3"),                                1500, 8),
     "Episode":   (dict(difficulty="hard", seed="303"),           1500, 60),
 }
 

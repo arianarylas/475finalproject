@@ -1,31 +1,4 @@
 difficulty,seed,weather,beliefs,info,staging,calls,reached,unreached,mean_response_min,mean_response_sev3,severity3_calls,severity3_lost,undertreated,weighted_cost,score,drone_recons,roads_blocked,reroutes,astar_searches,astar_expanded,csp_solves,csp_backtracks,game_nodes,game_pruned_branches
-easy,101,clear,trust caller,myopic,return to base,10,10,0,10.8,23.78,2,2,1,311.2,-431.2,0,0,0,25,133,10,0,3708,0
-easy,102,storm,trust caller,myopic,return to base,10,10,0,12.21,8.44,6,2,1,297.2,-417.2,0,0,0,29,187,9,0,3228,0
-easy,103,clear,trust caller,myopic,return to base,8,8,0,10.38,5.99,1,0,0,132.9,-132.9,0,0,0,21,111,8,0,3300,0
-easy,104,clear,trust caller,myopic,return to base,9,8,1,12.93,12.5,3,2,0,307.6,-427.6,0,0,0,21,133,8,0,4668,0
-easy,105,clear,trust caller,myopic,return to base,11,11,0,13.17,12.66,2,1,0,240.9,-300.9,0,0,0,33,192,10,0,4032,0
-easy,106,clear,trust caller,myopic,return to base,8,6,2,9.04,0.0,2,0,0,116.6,-116.6,0,0,0,18,89,7,0,4332,0
-easy,107,storm,trust caller,myopic,return to base,11,10,1,8.82,5.52,3,1,2,194.9,-254.9,0,0,0,29,143,10,0,4512,0
-easy,108,storm,trust caller,myopic,return to base,7,6,1,9.41,7.66,2,0,0,121.8,-121.8,0,0,0,18,93,7,0,3012,0
-easy,109,storm,trust caller,myopic,return to base,14,14,0,11.75,6.62,3,0,0,250.1,-250.1,0,0,0,33,207,13,0,4824,0
-easy,110,clear,trust caller,myopic,return to base,6,5,1,11.72,23.02,1,1,0,147.7,-207.7,0,0,0,16,94,6,0,3240,0
-medium,202,clear,trust caller,myopic,return to base,20,20,0,17.59,10.97,2,0,0,577.4,-577.4,0,31,7,58,480,25,0,986,100
-medium,203,storm,trust caller,myopic,return to base,18,18,0,13.13,16.09,6,5,1,620.1,-920.1,0,34,7,56,444,17,0,642,60
-medium,204,clear,trust caller,myopic,return to base,17,17,0,12.57,21.81,1,1,1,321.7,-381.7,0,28,8,54,522,16,0,1240,460
-medium,205,clear,trust caller,myopic,return to base,18,17,1,14.31,15.85,9,7,2,806.9,-1226.9,0,26,5,55,455,19,0,1059,220
-medium,206,storm,trust caller,myopic,return to base,14,14,0,9.93,13.4,3,2,1,289.6,-409.6,0,29,2,38,304,12,0,785,46
-medium,207,clear,trust caller,myopic,return to base,20,19,1,19.89,26.73,6,5,1,917.1,-1217.1,0,33,6,54,452,46,0,2761,700
-medium,208,storm,trust caller,myopic,return to base,22,22,0,10.91,7.77,9,3,2,588.0,-768.0,0,30,3,60,413,19,0,1409,296
-medium,209,clear,trust caller,myopic,return to base,18,18,0,14.82,8.5,2,0,1,415.2,-415.2,0,30,12,58,562,15,0,1346,564
-medium,210,clear,trust caller,myopic,return to base,18,16,2,11.0,1.74,2,0,0,291.6,-291.6,0,32,2,44,296,16,0,921,160
-medium,211,clear,trust caller,myopic,return to base,9,9,0,10.2,8.11,1,1,1,141.3,-201.3,0,29,1,25,188,9,0,280,0
-hard,303,storm,trust caller,myopic,return to base,21,18,3,12.36,13.23,5,3,1,614.2,-794.2,0,60,7,55,680,22,0,294,0
-hard,304,storm,trust caller,myopic,return to base,19,19,0,22.41,21.3,5,4,1,859.0,-1099.0,0,60,10,58,553,30,0,1269,150
-hard,305,storm,trust caller,myopic,return to base,17,16,1,12.99,13.98,7,2,0,630.7,-750.7,0,60,5,47,419,24,0,761,60
-hard,306,clear,trust caller,myopic,return to base,18,18,0,10.59,13.36,4,3,1,423.7,-603.7,0,60,4,49,429,20,0,768,60
-hard,307,clear,trust caller,myopic,return to base,24,18,6,23.02,10.82,7,3,1,1629.2,-1809.2,0,60,9,49,547,62,0,1249,120
-hard,308,storm,trust caller,myopic,return to base,15,14,1,3.79,6.21,5,2,1,164.7,-284.7,0,60,2,37,146,14,0,537,60
-hard,309,storm,trust caller,myopic,return to base,25,20,5,23.18,21.54,7,4,3,1239.2,-1479.2,0,60,7,50,656,48,0,609,0
-hard,310,clear,trust caller,myopic,return to base,18,14,4,18.93,4.31,4,2,1,748.6,-868.6,0,60,7,41,538,19,0,1400,660
-hard,311,clear,trust caller,myopic,return to base,17,17,0,19.87,24.22,4,3,1,738.8,-918.8,0,60,7,51,577,21,0,887,60
-hard,312,clear,trust caller,myopic,return to base,9,8,1,10.56,5.0,1,0,0,110.3,-110.3,0,60,3,26,250,9,0,196,0
+easy,101,clear,Bayes net (VE),VPI (delay cost 2),MDP (value iteration),10,9,1,5.99,0.0,0,0,0,95.2,-95.2,0,0,0,35,208,9,0,4056,0
+medium,202,bad,Bayes net (VE),VPI (delay cost 2),MDP (value iteration),15,14,1,8.09,7.66,2,2,2,216.4,-336.4,0,30,9,52,432,14,0,631,50
+hard,303,clear,Bayes net (VE),VPI (delay cost 2),MDP (value iteration),18,15,3,9.49,17.06,2,2,0,375.7,-495.7,0,60,6,48,524,17,0,266,0

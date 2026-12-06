@@ -4,7 +4,7 @@
   python -m viz.app --view Episode  # start on another view
 
 Controls (bottom of the window):
-  View             Search | CSP | Game tree | Episode
+  View             Search | CSP | Game tree | MDP | Q-learning | Bayes net | Episode
   Step / Play / Reset, keyboard: right arrow = step, space = play/pause, r = reset
   Seed box         type a seed and press Enter (the instructor's seed)
   Speed slider     milliseconds per step while playing
@@ -13,7 +13,10 @@ Controls (bottom of the window):
     Search   heuristic (Euclidean / Landmark) and heuristic weight (x1.0 .. x2.0)
     CSP      solver and number of incidents
     Game     move ordering on/off and number of ambulances
-    Episode  game-tree depth (2 / 4)  [+ the Map setting]
+    MDP      gamma and move cost (Value Iteration sweep by sweep)
+    Q-learn  exploration strategy and the seed box
+    Bayes    query node and drone delay cost (VPI)
+    Episode  agent (full: Bayes net + VPI + MDP staging, or baseline)  [+ the Map setting]
   Search view: click a node to see its g, h and f.
 """
 from __future__ import annotations
@@ -24,6 +27,7 @@ import matplotlib.pyplot as plt
 from matplotlib.widgets import Button, RadioButtons, Slider, TextBox
 
 from .views import SOLVERS, CSPView, EpisodeView, GameView, SearchView
+from .views_b import BNView, MDPView, RLView
 
 MAIN = (0.03, 0.25, 0.94, 0.65)   # region the views draw into (x, y, w, h)
 
@@ -34,9 +38,12 @@ class App:
         self.fig.canvas.manager.set_window_title("CIS475 Dispatch Agent: live visualization") \
             if getattr(self.fig.canvas, "manager", None) else None
         self.views = {"Search": SearchView(), "CSP": CSPView(), "Game tree": GameView(),
+                      "MDP": MDPView(), "Q-learning": RLView(), "Bayes net": BNView(),
                       "Episode": EpisodeView()}
         self.params = dict(seed="1", difficulty="hard", heuristic="Landmark", weight=1.0,
-                           solver="MRV + AC-3", incidents=6, ordered="on", ambulances=2, depth=4)
+                           solver="MRV + AC-3", incidents=6, ordered="on", ambulances=2, agent="Full agent",
+                           gamma=0.92, move_cost=0.35, strategy="epsilon_greedy", drone_cost=2.0,
+                           query="Severity")
         self.playing = False
         self.timer = self.fig.canvas.new_timer(interval=400)
         self.timer.add_callback(self._tick)
@@ -56,7 +63,7 @@ class App:
         self._controls = []
         f = self.fig
         self.fig.text(0.01, 0.205, "View", fontsize=8, weight="bold")
-        self.radio_view = RadioButtons(self._ax([0.01, 0.03, 0.09, 0.17]), list(self.views))
+        self.radio_view = RadioButtons(self._ax([0.01, 0.01, 0.09, 0.19]), list(self.views))
         self.radio_view.on_clicked(self.set_view)
         self.b_step = Button(self._ax([0.12, 0.14, 0.07, 0.05]), "Step ▶|")
         self.b_play = Button(self._ax([0.20, 0.14, 0.07, 0.05]), "Play ▶")
@@ -98,12 +105,34 @@ class App:
         s_a.on_changed(lambda v: self._set("ambulances", int(v)))
         self.view_controls["Game tree"] = ([c1, c2], [r_o, s_a])
 
-        d1 = self._ax([0.47, 0.08, 0.11, 0.12])
-        r_d = RadioButtons(d1, ["4", "2"])
-        r_d.on_clicked(lambda v: self._set("depth", int(v)))
+        d1 = self._ax([0.47, 0.08, 0.13, 0.12])
+        r_d = RadioButtons(d1, ["Full agent", "Baseline"])
+        r_d.on_clicked(lambda v: self._set("agent", v))
         self.view_controls["Episode"] = ([d1], [r_d])
+
+        e1 = self._ax([0.50, 0.12, 0.15, 0.03])
+        s_g = Slider(e1, "gamma", 0.5, 0.99, valinit=0.92, valstep=0.01)
+        s_g.on_changed(lambda v: self._set("gamma", float(v)))
+        e2 = self._ax([0.73, 0.12, 0.15, 0.03])
+        s_m = Slider(e2, "move cost", 0.0, 40.0, valinit=0.35, valstep=0.05)
+        s_m.on_changed(lambda v: self._set("move_cost", float(v)))
+        self.view_controls["MDP"] = ([e1, e2], [s_g, s_m])
+
+        f1 = self._ax([0.47, 0.08, 0.14, 0.12])
+        r_st = RadioButtons(f1, ["epsilon_greedy", "optimistic"])
+        r_st.on_clicked(lambda v: self._set("strategy", v))
+        self.view_controls["Q-learning"] = ([f1], [r_st])
+
+        g1 = self._ax([0.47, 0.08, 0.13, 0.12])
+        r_q = RadioButtons(g1, ["Severity", "CriticalTrauma", "HighwayPileup"])
+        r_q.on_clicked(lambda v: self._set("query", v))
+        g2 = self._ax([0.70, 0.12, 0.15, 0.03])
+        s_dc = Slider(g2, "drone cost", 0.0, 2.5, valinit=2.0, valstep=0.05)
+        s_dc.on_changed(lambda v: self._set("drone_cost", float(v)))
+        self.view_controls["Bayes net"] = ([g1, g2], [r_q, s_dc])
         self.labels = {"Search": "Heuristic", "CSP": "Solver", "Game tree": "Move ordering",
-                       "Episode": "Game-tree depth"}
+                       "Episode": "Agent", "MDP": "Value Iteration settings",
+                       "Q-learning": "Exploration (+ seed box)", "Bayes net": "Query node"}
         self.setting_label = self.fig.text(0.47, 0.205, "", fontsize=8, weight="bold")
         self.status = self.fig.text(0.01, 0.955, "", fontsize=10, weight="bold")
 
@@ -184,7 +213,8 @@ class App:
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--view", default="Search", choices=["Search", "CSP", "Game tree", "Episode"])
+    ap.add_argument("--view", default="Search",
+                    choices=["Search", "CSP", "Game tree", "MDP", "Q-learning", "Bayes net", "Episode"])
     args = ap.parse_args(argv)
     App(args.view)
     plt.show()

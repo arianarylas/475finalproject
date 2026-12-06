@@ -1,0 +1,22 @@
+parameter,value,vi_iterations,states_changed,share_moving,n_states,fixed
+move_cost,0.35,242,0,0.714,42,gamma 0.92
+move_cost,5,241,0,0.714,42,gamma 0.92
+move_cost,10,239,0,0.714,42,gamma 0.92
+move_cost,20,234,1,0.714,42,gamma 0.92
+move_cost,25,227,5,0.619,42,gamma 0.92
+move_cost,30,218,23,0.214,42,gamma 0.92
+move_cost,40,229,30,0.024,42,gamma 0.92
+move_cost,50,229,30,0.0,42,gamma 0.92
+gamma,0.0,2,30,0.0,42,move cost 10
+gamma,0.3,18,30,0.0,42,move cost 10
+gamma,0.5,30,29,0.024,42,move cost 10
+gamma,0.6,39,24,0.143,42,move cost 10
+gamma,0.7,57,9,0.5,42,move cost 10
+gamma,0.8,90,0,0.714,42,move cost 10
+gamma,0.9,190,0,0.714,42,move cost 10
+gamma,0.95,388,0,0.714,42,move cost 10
+gamma,0.99,1976,0,0.714,42,move cost 10
+p_call_high_demand,0.35,242,0,0.714,42,gamma 0.92
+p_call_high_demand,0.55,242,0,0.714,42,gamma 0.92
+p_call_high_demand,0.75,242,0,0.714,42,gamma 0.92
+p_call_high_demand,0.95,242,0,0.714,42,gamma 0.92

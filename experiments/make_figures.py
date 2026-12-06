@@ -30,6 +30,7 @@ from dispatch.dispatch_csp import build_csp, make_problem
 from dispatch.games import DispatchGame, GameState, minimax, risk_neutral
 from dispatch.schemas import SEEDS
 from dispatch.search import EuclideanHeuristic, LandmarkHeuristic, astar, ucs
+from dispatch.partner_b_adapter import make_agent
 from dispatch.sim import Episode
 
 OUT = "results"
@@ -260,7 +261,8 @@ def fig_game_tree():
 
 # ======================================================== 4. integrated runs
 def fig_integrated(episodes=10):
-    rows = {d: [Episode(d, SEEDS[d] + k).run() for k in range(episodes)] for d in SEEDS}
+    rows = {d: [Episode(d, SEEDS[d] + k, **make_agent('full', 'vi')).run() for k in range(episodes)]
+            for d in SEEDS}
     diffs = list(SEEDS)
     fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(14, 4.2))
     w = 0.38
@@ -294,8 +296,8 @@ def fig_integrated(episodes=10):
     for ax in (ax1, ax2, ax3):
         ax.set_xticks(list(xs), [d.capitalize() for d in diffs])
         clean(ax)
-    fig.suptitle(f"Integrated agent, {episodes} episodes per difficulty "
-                 f"(5 hours each; placeholder beliefs, VPI and staging)", fontsize=12)
+    fig.suptitle(f"Full integrated agent (Bayes net + VPI + MDP staging + game tree + CSP + A*), "
+                 f"{episodes} episodes per difficulty", fontsize=12)
     fig.tight_layout(rect=(0, 0, 1, 0.93))
     fig.savefig(f"{OUT}/fig_integrated.png", dpi=160)
     plt.close(fig)

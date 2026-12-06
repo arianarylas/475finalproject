@@ -75,21 +75,42 @@ class TestIntegration(unittest.TestCase):
             self.assertIn("summary", lines[-1])
             self.assertEqual(len(lines), 60 + 2)
 
-    def test_drone_recon_reveals_true_severity(self):
+    def test_drone_recon_reveals_critical_trauma(self):
         """A plug-in that always asks for the drone first: every call waits
-        one turn, then is planned at its TRUE severity."""
+        one turn, then its evidence holds the TRUE CriticalTrauma value."""
         class DroneFirst:
             name = "drone first"
 
             def decide(self, state, incident, belief):
                 return InfoAction(incident.id, "wait_for_drone")
-        e = Episode("easy", info=DroneFirst())
+
+        class Recorder:
+            name = "recorder"
+            seen = {}
+
+            def update(self, state, evidence):
+                for i, ev in evidence.items():
+                    if "drone_critical_trauma" in ev:
+                        Recorder.seen[i] = ev["drone_critical_trauma"]
+                return {i: {1: 1.0, 2: 0.0, 3: 0.0} for i in evidence}
+        e = Episode("easy", info=DroneFirst(), beliefs=Recorder())
         s = e.run()
         self.assertEqual(s["drone_recons"], s["calls"])
-        for c in e.calls.values():
-            if c.plan_severity is not None:
-                self.assertEqual(c.plan_severity, c.inc.true_severity)
-        self.assertEqual(s["undertreated"], 0)
+        self.assertTrue(Recorder.seen)
+        for i, ct in Recorder.seen.items():
+            self.assertEqual(ct, e.hidden[i]["CriticalTrauma"] == "yes")
+
+    def test_calls_follow_partner_b_network(self):
+        """Over many calls, the simulator's call mix matches the network."""
+        from person_b.algorithms import build_dispatch_network, variable_elimination
+        e = Episode("hard", seed=1, steps=1)
+        e.weather = "clear"
+        for t in range(4000):
+            e.new_calls(t)
+        worlds = list(e.hidden.values())
+        p_high = sum(w["Severity"] == "high" for w in worlds) / len(worlds)
+        exact = variable_elimination(build_dispatch_network(), "Severity", {"Weather": "clear"})["high"]
+        self.assertAlmostEqual(p_high, exact, delta=0.03)
 
     def test_partner_b_plugins_are_called(self):
         calls = Counter()
@@ -102,6 +123,7 @@ class TestIntegration(unittest.TestCase):
                 for ev in evidence.values():
                     for key in ("reported_severity", "caller_panic", "traffic_spike", "weather"):
                         assert key in ev
+                    assert ev["weather"] in ("clear", "bad")
                 return {i: {1: 0.2, 2: 0.3, 3: 0.5} for i in evidence}
 
         class SpyStaging:

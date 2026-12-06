@@ -379,8 +379,10 @@ class EpisodeView:
     """The integrated agent, one 5-minute turn per step."""
     name = "Episode"
 
-    def reset(self, difficulty="medium", seed=None, depth=4, **_):
-        self.ep = Episode(difficulty, None if seed in (None, "") else int(seed), game_depth=int(depth))
+    def reset(self, difficulty="medium", seed=None, agent="Full agent", **_):
+        from dispatch.partner_b_adapter import make_agent
+        plug = make_agent("full", "vi") if agent == "Full agent" else make_agent("baseline")
+        self.ep = Episode(difficulty, None if seed in (None, "") else int(seed), **plug)
         self.t = 0
         self.rec = None
 

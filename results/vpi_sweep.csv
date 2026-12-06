@@ -1,0 +1,9 @@
+CallerPanic,TrafficSensorSpike,Weather,probability,evpi,decision_without_drone
+low,no,clear,0.4613,0.4861,advanced
+low,no,bad,0.1307,0.3248,advanced
+low,yes,clear,0.0692,0.0,advanced
+low,yes,bad,0.0364,0.0,advanced
+high,no,clear,0.1799,0.3516,advanced
+high,no,bad,0.0531,0.2254,advanced
+high,yes,clear,0.0396,0.0,advanced
+high,yes,bad,0.0298,0.0,advanced

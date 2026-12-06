@@ -37,6 +37,7 @@ from .schemas import (
     cert_ok, edge_key,
 )
 from .search import LandmarkHeuristic, astar
+from person_b.algorithms import build_dispatch_network
 
 # ----------------------------------------------------------- episode settings
 DIFFICULTY_SETTINGS = {
@@ -53,18 +54,26 @@ LOST_LIMIT_MIN = 15.0      # a true severity-3 patient reached later than this (
 DRONE_DELAY_TURNS = 1
 WEIGHT = {1: 1.0, 2: 2.0, 3: 4.0}
 
-# Ground truth used to generate calls and evidence (the agent never sees
-# the hidden parts). Partner B's Bayes net should be built for this story.
-WORLD = dict(
-    p_storm=0.3,                                   # Weather, once per episode
-    p_hotspot_call=0.35,                           # call comes from an accident hotspot
-    p_pileup={"clear": 0.10, "storm": 0.35},       # HighwayPileup | Weather (x2 at a hotspot, max 0.9)
-    p_critical={False: 0.15, True: 0.50},          # CriticalTrauma (hidden) | HighwayPileup
-    p_sev2_if_not_critical={False: 0.45, True: 0.60},
-    p_panic={1: 0.20, 2: 0.50, 3: 0.80},           # CallerPanic | Severity
-    p_spike={False: 0.15, True: 0.70},             # TrafficSensorSpike | HighwayPileup
-    p_report_correct=0.6,                          # caller's own severity estimate is right
-)
+# Ground truth used to generate calls and evidence. It is Partner B's Bayes
+# net itself (person_b.build_dispatch_network), so their model describes the
+# simulated world exactly. The agent never sees CriticalTrauma or the true
+# severity; it sees Weather, CallerPanic, TrafficSensorSpike and the caller's
+# own (noisy) severity estimate. Location is not in the network: pileups
+# happen at the accident hotspots, other calls anywhere in the city.
+WORLD_NET = build_dispatch_network()
+SEVERITY_LEVEL = {"low": 1, "medium": 2, "high": 3}
+P_REPORT_CORRECT = 0.6     # the caller's own severity estimate is right 60% of the time
+
+
+def sample(net, node, assignment, rng):
+    """Draw node's value from its CPT given its parents' values."""
+    dist = net.cpts[node][tuple(assignment[p] for p in net.parents[node])]
+    r, acc = rng.random(), 0.0
+    for value, p in dist.items():
+        acc += p
+        if r <= acc:
+            return value
+    return value
 
 
 @dataclass
@@ -110,7 +119,7 @@ class Episode:
         self.info = info or AlwaysDispatchNow()
         self.staging = staging or ReturnToBase()
         self.log_path = log_path
-        self.weather = "storm" if self.rng.random() < WORLD["p_storm"] else "clear"
+        self.weather = sample(WORLD_NET, "Weather", {}, self.rng)   # clear | bad, once per episode
 
         n_amb, n_med = self.cfg["fleet"]
         st = self.city.stations
@@ -126,6 +135,7 @@ class Episode:
         self.state = State(0, difficulty, self.seed, self.city, [], ambs, meds,
                            {h.id: h.beds for h in self.city.hospitals})
         self.calls: Dict[str, CallRecord] = {}
+        self.hidden: Dict[str, dict] = {}        # full sampled world per call (never shown to the agent)
         self.trips: Dict[str, Trip] = {}
         self.timers: Dict[str, float] = {}       # ambulance id -> minute its scene work ends
         self.job_start: Dict[str, float] = {}
@@ -166,19 +176,21 @@ class Episode:
         ids = []
         for _ in range(self._poisson(lam)):
             r = self.rng
-            at_hotspot = r.random() < WORLD["p_hotspot_call"]
-            node = r.choice(self.game.hotspots) if at_hotspot else r.choice(list(self.city.nodes))
-            p_pile = WORLD["p_pileup"][self.weather] * (2 if at_hotspot else 1)
-            pileup = r.random() < min(p_pile, 0.9)
-            critical = r.random() < WORLD["p_critical"][pileup]
-            true_sev = 3 if critical else (2 if r.random() < WORLD["p_sev2_if_not_critical"][pileup] else 1)
-            reported = true_sev if r.random() < WORLD["p_report_correct"] else \
+            world = {"Weather": self.weather}
+            for node in ("HighwayPileup", "CriticalTrauma", "CallerPanic",
+                         "TrafficSensorSpike", "Severity"):
+                world[node] = sample(WORLD_NET, node, world, r)
+            pileup = world["HighwayPileup"] == "yes"
+            node = r.choice(self.game.hotspots) if pileup else r.choice(list(self.city.nodes))
+            true_sev = SEVERITY_LEVEL[world["Severity"]]
+            reported = true_sev if r.random() < P_REPORT_CORRECT else \
                 max(1, min(3, true_sev + r.choice((-1, 1))))
             self.n_calls += 1
             inc = Incident(f"I{self.n_calls}", node, reported, true_sev, t)
             ev = dict(reported_severity=reported, weather=self.weather,
-                      caller_panic=r.random() < WORLD["p_panic"][true_sev],
-                      traffic_spike=r.random() < WORLD["p_spike"][pileup])
+                      caller_panic=world["CallerPanic"] == "high",
+                      traffic_spike=world["TrafficSensorSpike"] == "yes")
+            self.hidden[inc.id] = world
             self.calls[inc.id] = CallRecord(inc, t * MINUTES_PER_TURN, ev, pileup)
             self.state.incidents.append(inc)
             ids.append(inc.id)
@@ -247,7 +259,8 @@ class Episode:
         for c in self.calls.values():
             if c.drone_pending and t >= c.drone_ordered + DRONE_DELAY_TURNS:
                 c.drone_pending, c.drone_done = False, True
-                c.evidence["drone_severity"] = c.inc.true_severity
+                # DroneRecon reveals CriticalTrauma (Partner B's VPI model)
+                c.evidence["drone_critical_trauma"] = self.hidden[c.inc.id]["CriticalTrauma"] == "yes"
 
         waiting = [c for c in self.calls.values()
                    if c.inc.status == "waiting" and not c.drone_pending]
