@@ -1,0 +1,4 @@
+ambulance,minutes_to_incident,minutes_to_nearest_hotspot,expected_cost,p_lost_sev3,worst_case_cost,neutral_choice,averse_choice
+A1,13.9,7.4,70.7,1.0,155.8,True,False
+A2,23.6,17.0,104.1,1.0,155.8,False,False
+A3,10.3,0.0,71.3,0.062,170.8,False,True

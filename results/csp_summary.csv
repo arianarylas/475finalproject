@@ -1,0 +1,21 @@
+incidents,solver,solved,proved_unsolvable,hit_limit,mean_assignments,mean_backtracks,median_backtracks,mean_ms
+4,Plain backtracking,6,4,0,198.1,190.9,5.0,1.0
+4,MRV,6,4,0,9.7,2.5,0.0,0.1
+4,MRV + forward checking,6,4,0,8.3,1.1,0.0,0.3
+4,MRV + AC-3,6,4,0,7.9,0.7,0.0,0.4
+4,MRV + AC-3 + all-different,6,4,0,7.2,0,0.0,0.5
+6,Plain backtracking,8,0,2,11475,11457.7,508.5,116.3
+6,MRV,9,1,0,149.7,133.5,0.0,2.1
+6,MRV + forward checking,9,1,0,151.2,135,0.0,3.8
+6,MRV + AC-3,9,1,0,103.2,87,0.0,6.9
+6,MRV + AC-3 + all-different,9,1,0,16.2,0,0.0,1.6
+8,Plain backtracking,6,0,4,21279.8,21258.7,6321.0,303.7
+8,MRV,9,1,0,37,15.4,0.0,0.9
+8,MRV + forward checking,9,1,0,22.9,1.3,0.0,1.1
+8,MRV + AC-3,9,1,0,22.4,0.8,0.0,3.3
+8,MRV + AC-3 + all-different,9,1,0,21.6,0,0.0,3.4
+10,Plain backtracking,1,0,9,45008.1,44985.4,49977.5,1011.5
+10,MRV,9,0,1,5027.1,4998.3,0.0,167.1
+10,MRV + forward checking,9,0,1,5027.2,4998.6,0.0,186.7
+10,MRV + AC-3,9,0,1,5027.1,4998.5,0.0,927.4
+10,MRV + AC-3 + all-different,9,1,0,27,0,0.0,6.7

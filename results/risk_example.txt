@@ -1,0 +1,4 @@
+Map: medium (seed 202); state seed 55; hotspots at nodes [20, 9]
+Waiting: I1 at node 19, severity 3
+Risk-neutral dispatch: ('A1', 'I1')   Risk-averse dispatch: ('A3', 'I1')
+The two utilities disagreed in 51 of 200 random states.

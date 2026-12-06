@@ -1,0 +1,10 @@
+difficulty,depth,states,all_same_value,mean_minimax_nodes,mean_alphabeta_nodes,mean_ordered_nodes,pruning_rate,pruning_rate_ordered
+easy,2,10,True,85.0,58.8,42.0,31%,51%
+easy,4,10,True,3109.0,685.2,260.4,78%,92%
+easy,6,10,True,39397.0,3938.0,846.1,90%,98%
+medium,2,10,True,85.0,56.7,39.9,33%,53%
+medium,4,10,True,3109.0,795.0,261.7,74%,92%
+medium,6,10,True,39397.0,5208.5,840.5,87%,98%
+hard,2,10,True,85.0,42.9,36.7,50%,57%
+hard,4,10,True,3109.0,400.5,236.1,87%,92%
+hard,6,10,True,39397.0,2150.2,821.9,95%,98%
